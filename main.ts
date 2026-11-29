@@ -35,9 +35,15 @@ function main(): void {
   mkdirSync(outputDir, { recursive: true });
   copyFileSync(sourcePath, targetPath);
 
-  const targetHash = sha256Hex(targetPath);
   const targetSize = statSync(targetPath).size;
-  if (targetHash !== sourceHash || targetSize !== sourceStat.size) {
+  if (targetSize !== sourceStat.size) {
+    throw new Error(
+      `verification failed: copied entry.png is ${targetSize} bytes, ` +
+        `expected ${sourceStat.size} bytes (source size)`,
+    );
+  }
+  const targetHash = sha256Hex(targetPath);
+  if (targetHash !== sourceHash) {
     throw new Error(
       `verification failed: copied entry.png does not match the source ` +
         `(source sha256 ${sourceHash}, copy sha256 ${targetHash})`,
